@@ -123,7 +123,7 @@ Diferente de um termostato simples com um único limiar (que ligaria e desligari
   $$u_{\text{bomba}}(k) = \begin{cases} 100.0\% & \text{se } \text{nivel}(k) < 55.0\% \quad \text{(Enchimento ativo)} \\ 0.0\% & \text{se } \text{nivel}(k) > 65.0\% \quad \text{(Corte total)} \\ u_{\text{bomba}}(k-1) & \text{se } 55.0\% \le \text{nivel}(k) \le 65.0\% \quad \text{(Memória de histerese)} \end{cases}$$
 
 - **Para a Temperatura de Fermentação (`TT-01`, Banda `[33.0 °C, 37.0 °C]`)**:
-  $$u_{\text{aquecedor}}(k) = \begin{cases} 100.0\% & \text{se } T(k) < 33.0\,^\circ\text{C} \quad \text{(Aquecimento máximo)} \\ 0.0\% & \text{se } T(k) > 37.0\,^\circ\text{C} \quad \text{(Desligado — resfriamento natural)} \\ u_{\text{aquecedor}}(k-1) & \text{se } 33.0\,^\circ\text{C} \le T(k) \le 37.0\,^\circ\text{C} \quad \text{(Memória de histerese)} \end{cases}$$
+  $$u_{\text{aquecedor}}(k) = \begin{cases} 100.0\% & \text{se } T(k) < 33.0^{\circ}\text{C} \quad \text{(Aquecimento máximo)} \\ 0.0\% & \text{se } T(k) > 37.0^{\circ}\text{C} \quad \text{(Desligado — resfriamento natural)} \\ u_{\text{aquecedor}}(k-1) & \text{se } 33.0^{\circ}\text{C} \le T(k) \le 37.0^{\circ}\text{C} \quad \text{(Memória de histerese)} \end{cases}$$
 
 #### Pontos Fortes
 1. **Imunidade ao Ruído na Zona Neutra**: Pequenas oscilações pseudoaleatórias dentro da faixa `[55, 65]` ou `[33, 37]` não provocam novos chaveamentos.
@@ -455,21 +455,21 @@ sequenceDiagram
     participant R as RepositorioTelemetria (SQLite)
 
     Note over P,D: 1. Planta executa passo() do Ciclo 1 e grava snapshot atômico
-    P->>D: os.replace -> dados/planta.json (sessao="S1", ciclo=1, LT-01=49.1%, TT-01=24.8C, ultimo_comando=0)
+    P->>D: os.replace → dados/planta.json (sessao="S1", ciclo=1, LT-01=49.1%, TT-01=24.8C, ultimo_comando=0)
 
     Note over C,D: 2. Primeira execução do Controlador (--dados dados --uma-vez)
     C->>D: Lê dados/planta.json e dados/controlador_estado.json
     C->>C: ValidadorAquisicao aprova envelope, tipos, unidades e status
     C->>C: GestorComandos detecta ciclo inédito (ciclo 1 > 0)
-    C->>C: PoliticaHisterese calcula atuação (LT-01 < 55% -> bomba=100%; TT-01 < 33C -> aquecedor=100%)
-    C->>C: AvaliadorAlarmes verifica fronteiras ([25..85%], [22..45C]) -> sem alarmes
-    C->>D: Escrita atômica -> dados/comando_planta.json (id=1, bomba=100, aquecedor=100)
-    C->>D: Escrita atômica -> dados/telemetria.json (ciclo=1, alarmes=[])
-    C->>D: Escrita atômica -> dados/controlador_estado.json (sessao="S1", ultimo_ciclo=1, ultimo_id=1)
+    C->>C: PoliticaHisterese calcula atuação (LT-01 < 55% → bomba=100%, TT-01 < 33C → aquecedor=100%)
+    C->>C: AvaliadorAlarmes verifica fronteiras ([25..85%], [22..45C]) → sem alarmes
+    C->>D: Escrita atômica → dados/comando_planta.json (id=1, bomba=100, aquecedor=100)
+    C->>D: Escrita atômica → dados/telemetria.json (ciclo=1, alarmes=[])
+    C->>D: Escrita atômica → dados/controlador_estado.json (sessao="S1", ultimo_ciclo=1, ultimo_id=1)
 
     Note over C,D: 3. Segunda execução do Controlador no MESMO Ciclo 1 (Teste de Idempotência)
     C->>D: Lê dados/planta.json (ainda ciclo=1) e dados/controlador_estado.json (ultimo_ciclo=1)
-    C->>C: GestorComandos detecta (sessao=="S1" e ciclo==1) -> NÃO gera novo comando!
+    C->>C: GestorComandos detecta (sessao=="S1" e ciclo==1) → NÃO gera novo comando!
     C->>D: Mantém comando_planta.json (id=1) intacto e retorna exit code 0
 
     Note over P,D: 4. Próximo passo() da Planta (Ciclo 2) aplica comando e confirma ID
