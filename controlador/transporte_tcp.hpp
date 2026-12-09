@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstddef>
+#include <deque>
 #include <optional>
 #include <string>
 #include <vector>
@@ -52,6 +53,7 @@ class ClienteTcpPlanta {
     int sock_fd_;
     int timeout_ms_;
     BufferEnquadramentoTcp enquadrador_;
+    std::deque<std::string> quadros_pendentes_;
 
 public:
     ClienteTcpPlanta(std::string host, int porta, int timeout_ms = 3000);

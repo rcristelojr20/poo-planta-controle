@@ -25,7 +25,7 @@ Sistema integrado de automação local composto por **três processos independen
 
 ## 2. Dependências e Ambiente Limpo
 
-- **C++17**: `g++` (GCC 11+), `gcov` e `GNU Make`.
+- **C++17**: `g++` (GCC 11+), `gcov` e `GNU Make` (em ambiente Linux ou **WSL** no Windows, pois o módulo bônus `controlador/transporte_tcp.cpp` utiliza sockets POSIX).
   - Biblioteca JSON C++: **JSON for Modern C++ (`nlohmann/json.hpp` v3.11.3)** incluída diretamente como cabeçalho único em `controlador/vendor/nlohmann/json.hpp` (sem necessidade de instalação externa e isolada da medição de cobertura autoral).
 - **Python 3.12+**: Biblioteca padrão (`sqlite3`, `json`, `unittest`, `csv`) para planta e repositório; ambiente virtual `.venv` com `requirements-dev.txt` (`streamlit`, `coverage`, `gcovr`) para tela e relatórios de cobertura.
 

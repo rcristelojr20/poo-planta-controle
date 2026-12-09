@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from contextlib import closing
 import csv
 from datetime import datetime, timezone
 import io
@@ -161,7 +162,7 @@ class RepositorioTelemetria:
         return conn
 
     def _inicializar_esquema(self) -> None:
-        with self._conectar() as conn:
+        with closing(self._conectar()) as conn, conn:
             conn.execute(
                 """
                 CREATE TABLE IF NOT EXISTS historico_telemetria (
@@ -194,7 +195,7 @@ class RepositorioTelemetria:
         leitura_nivel = next(l for l in doc["leituras"] if l["tipo"] == "nivel")
         leitura_temp = next(l for l in doc["leituras"] if l["tipo"] == "temperatura")
 
-        with self._conectar() as conn:
+        with closing(self._conectar()) as conn, conn:
             cursor = conn.execute(
                 """
                 INSERT OR IGNORE INTO historico_telemetria (
@@ -229,13 +230,13 @@ class RepositorioTelemetria:
         if limite <= 0:
             raise ValueError("limite de consulta deve ser positivo")
 
-        with self._conectar() as conn:
+        with closing(self._conectar()) as conn, conn:
             if sessao:
                 linhas = conn.execute(
                     """
                     SELECT * FROM historico_telemetria
                     WHERE sessao = ?
-                    ORDER BY ciclo ASC
+                    ORDER BY ciclo DESC
                     LIMIT ?
                     """,
                     (sessao, limite),
@@ -244,11 +245,12 @@ class RepositorioTelemetria:
                 linhas = conn.execute(
                     """
                     SELECT * FROM historico_telemetria
-                    ORDER BY rowid ASC
+                    ORDER BY rowid DESC
                     LIMIT ?
                     """,
                     (limite,),
                 ).fetchall()
+        linhas = list(reversed(linhas))
 
         resultado: list[dict[str, Any]] = []
         for linha in linhas:

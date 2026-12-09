@@ -72,7 +72,8 @@ ClienteTcpPlanta::ClienteTcpPlanta(std::string host, int porta, int timeout_ms)
       porta_(porta),
       sock_fd_(-1),
       timeout_ms_(timeout_ms),
-      enquadrador_() {
+      enquadrador_(),
+      quadros_pendentes_() {
     if (host_.empty()) {
         throw std::invalid_argument("host TCP nao pode ser vazio");
     }
@@ -124,6 +125,7 @@ void ClienteTcpPlanta::desconectar() noexcept {
         sock_fd_ = -1;
     }
     enquadrador_.limparAoDesconectar();
+    quadros_pendentes_.clear();
 }
 
 bool ClienteTcpPlanta::enviarQuadroJson(const std::string& json_texto) {
@@ -152,7 +154,12 @@ std::optional<std::string> ClienteTcpPlanta::receberQuadroJson() {
         return std::nullopt;
     }
 
-    // Verifica primeiro se já há um quadro extraído caso um fragmento anterior trouxesse múltiplos
+    if (!quadros_pendentes_.empty()) {
+        std::string proximo = std::move(quadros_pendentes_.front());
+        quadros_pendentes_.pop_front();
+        return proximo;
+    }
+
     char buffer_leitura[1024];
     while (true) {
         const ssize_t n = ::recv(sock_fd_, buffer_leitura, sizeof(buffer_leitura), 0);
@@ -164,6 +171,9 @@ std::optional<std::string> ClienteTcpPlanta::receberQuadroJson() {
             auto quadros = enquadrador_.receberFragmento(
                 std::string(buffer_leitura, static_cast<std::size_t>(n)));
             if (!quadros.empty()) {
+                for (std::size_t i = 1; i < quadros.size(); ++i) {
+                    quadros_pendentes_.push_back(std::move(quadros[i]));
+                }
                 return quadros.front();
             }
         } catch (...) {

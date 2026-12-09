@@ -170,12 +170,56 @@ void testarControladorTcpComFragmentacaoQuedaEReconexao() {
     std::filesystem::remove_all(dir_temp);
 }
 
+void testarClienteTcpPreservaQuadrosCoalescidos() {
+    int srv_fd = ::socket(AF_INET, SOCK_STREAM, 0);
+    verificar(srv_fd >= 0, "falha ao criar socket para teste de coalescencia");
+
+    int opt = 1;
+    ::setsockopt(srv_fd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt));
+
+    struct sockaddr_in addr {};
+    addr.sin_family = AF_INET;
+    addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+    addr.sin_port = 0;
+    verificar(::bind(srv_fd, reinterpret_cast<struct sockaddr*>(&addr), sizeof(addr)) == 0,
+              "falha no bind de coalescencia");
+    verificar(::listen(srv_fd, 2) == 0, "falha no listen de coalescencia");
+
+    socklen_t len = sizeof(addr);
+    verificar(::getsockname(srv_fd, reinterpret_cast<struct sockaddr*>(&addr), &len) == 0,
+              "falha no getsockname de coalescencia");
+    const int porta = ntohs(addr.sin_port);
+
+    std::thread servidor([&]() {
+        int cli = ::accept(srv_fd, nullptr, nullptr);
+        if (cli >= 0) {
+            const std::string dois_quadros = R"({"seq":1})" "\n" R"({"seq":2})" "\n";
+            (void)::send(cli, dois_quadros.data(), dois_quadros.size(), 0);
+            std::this_thread::sleep_for(std::chrono::milliseconds(50));
+            ::close(cli);
+        }
+        ::close(srv_fd);
+    });
+
+    fermentador::ClienteTcpPlanta cliente("127.0.0.1", porta, 2000);
+    verificar(cliente.conectar(), "cliente deve conectar no servidor de coalescencia");
+    const auto q1 = cliente.receberQuadroJson();
+    const auto q2 = cliente.receberQuadroJson();
+    verificar(q1.has_value() && q1.value() == R"({"seq":1})",
+              "primeiro quadro coalescido deve ser recebido");
+    verificar(q2.has_value() && q2.value() == R"({"seq":2})",
+              "segundo quadro coalescido no mesmo recv nao pode ser perdido");
+    cliente.desconectar();
+    servidor.join();
+}
+
 }  // namespace
 
 int main() {
     try {
         testarFragmentacaoCoalescenciaERecuperacaoBuffer();
         testarControladorTcpComFragmentacaoQuedaEReconexao();
+        testarClienteTcpPreservaQuadrosCoalescidos();
         std::cout << "OK: Bonus TCP (enquadramento, fragmentacao, desconexao e reconexao) verificado\n";
         return 0;
     } catch (const std::exception& erro) {

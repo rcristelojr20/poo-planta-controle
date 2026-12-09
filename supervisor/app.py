@@ -197,19 +197,19 @@ def _renderizar_barra_simulacao(dados_dir: Path) -> bool:
         modo_atual = ler_modo_operador_atual(dados_dir)
         st.info(f"Modo atual do controlador: **{modo_atual}**")
 
-        if st.button("Restaurar Controle Automático", width="stretch", type="primary"):
+        if st.button("Restaurar Controle Automático", use_container_width=True, type="primary"):
             gravar_comando_operador(dados_dir, "normal")
             st.rerun()
 
-        if st.button("Simular Falha na Bomba (NIVEL_BAIXO)", width="stretch"):
+        if st.button("Simular Falha na Bomba (NIVEL_BAIXO)", use_container_width=True):
             gravar_comando_operador(dados_dir, "falha_bomba")
             st.rerun()
 
-        if st.button("Simular Sobrecarga (TEMP_ALTA / NIVEL_ALTO)", width="stretch"):
+        if st.button("Simular Sobrecarga (TEMP_ALTA / NIVEL_ALTO)", use_container_width=True):
             gravar_comando_operador(dados_dir, "sobrecarga_termica")
             st.rerun()
 
-        if st.button("Simular Queda de Comando (Watchdog 5 ciclos)", width="stretch"):
+        if st.button("Simular Queda de Comando (Watchdog 5 ciclos)", use_container_width=True):
             gravar_comando_operador(dados_dir, "pausar_comandos")
             st.rerun()
 

@@ -88,7 +88,7 @@ public:
     static std::time_t converterTimestampUtc(const std::string& timestamp_utc);
     static bool estaObsoleta(const std::string& timestamp_utc,
                              std::time_t agora_utc,
-                             int limite_segundos = 5);
+                             int limite_segundos = 10);
 };
 
 }  // namespace fermentador

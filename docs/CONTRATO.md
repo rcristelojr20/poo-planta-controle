@@ -18,6 +18,7 @@ planta Python --planta.json--> controlador C++ --telemetria.json--> Streamlit
 | `planta.json` | planta | controlador | última aquisição e confirmação da atuação |
 | `comando_planta.json` | controlador | planta | próxima atuação solicitada |
 | `telemetria.json` | controlador | supervisor | aquisição validada, estados e alarmes |
+| `operador_comando.json` *(extensão opcional)* | supervisor | controlador | modo de simulação solicitado (`normal`, `falha_bomba`, `sobrecarga_termica`, `pausar_comandos`) |
 
 O supervisor não grava comandos diretamente na planta nem decide o controle.
 Na versão mínima, a operação é automática, com parâmetros configurados no controlador.

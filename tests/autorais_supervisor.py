@@ -137,6 +137,12 @@ class TestRepositorioSQLiteAutoral(unittest.TestCase):
         self.assertEqual(len(historico), 1, "Falha de validacao nao pode inserir registro parcial")
         self.assertEqual(historico[0]["nivel"], 60.0)
 
+    def test_listar_historico_retorna_ultimos_ciclos_em_ordem_crescente(self):
+        for ciclo in range(1, 6):
+            self.repo.registrar_telemetria(criar_telemetria_exemplo(sessao="s_janela", ciclo=ciclo))
+        janela = self.repo.listar_historico(sessao="s_janela", limite=3)
+        self.assertEqual([item["ciclo"] for item in janela], [3, 4, 5])
+
 
 class TestCaminhoCompletoPlantaControladorTela(unittest.TestCase):
     def test_caminho_completo_planta_controlador_telemetria_sqlite_e_streamlit(self):

@@ -45,7 +45,7 @@ Em uma microcervejaria automatizada, uma **dorna de fermentação contínua (bio
 - **`OPERANDO_NORMAL`**: Aquisição válida, ciclo inédito dentro da sessão atual, grandezas dentro das fronteiras de alarme e último comando confirmado pela planta.
 - **`ATUACAO_EM_HISTERESE`**: Grandeza dentro da banda morta (`[55%, 65%]` ou `[33 °C, 37 °C]`), preservando o estado anterior do atuador sem chaveamento desnecessário.
 - **`MODO_SEGURO_PLANTA`**: Planta reporta `motivo_seguro` igual a `"sem_arquivo"`, `"comando_invalido"` ou `"comando_expirado"` (após 5 ciclos sem novo `id` válido, a planta zera ambos os atuadores).
-- **`FALHA_AQUISICAO` / `OBSOLETO`**: Arquivo ausente, JSON malformado, leitura com `status != "operando"` ou `timestamp` com idade superior ao limite de obsolescência (`5 segundos`).
+- **`FALHA_AQUISICAO` / `OBSOLETO`**: Arquivo ausente, JSON malformado, leitura com `status != "operando"` ou `timestamp` com idade superior ao limite de obsolescência (`10 segundos`).
 
 ### 1.6. Regras e Fronteiras Explícitas de Alarmes
 | Código do Alarme | Severidade | Regra / Fronteira Explícita | Significado no Domínio Cervejeiro |

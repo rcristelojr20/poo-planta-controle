@@ -261,6 +261,43 @@ void testarControladorIntegradoERecuperacaoDeArquivoInvalido() {
     verificar(cmd3["id"] == 3 && cmd3["atuadores"]["bomba"] == 0.0 && cmd3["atuadores"]["aquecedor"] == 0.0,
               "modo falha_bomba deve zerar atuadores no comando");
 
+    // sobrecarga_termica -> {100, 100}
+    fermentador::EmissorTelemetria::gravarArquivoAtomico(
+        dir_temp / "operador_comando.json", R"({"versao":1,"modo":"sobrecarga_termica"})");
+    const std::string json_ciclo4 = R"({
+        "versao": 1, "sessao": "sessao-int", "ciclo": 4, "timestamp": "2026-10-21T18:00:03Z",
+        "leituras": [
+            {"tag": "LT-01", "tipo": "nivel", "valor": 70.0, "unidade": "%", "status": "operando"},
+            {"tag": "TT-01", "tipo": "temperatura", "valor": 40.0, "unidade": "C", "status": "operando"}
+        ],
+        "atuadores": {"bomba": 0.0, "aquecedor": 0.0},
+        "ultimo_comando": 3, "erro_comando": null, "motivo_seguro": null
+    })";
+    fermentador::EmissorTelemetria::gravarArquivoAtomico(dir_temp / "planta.json", json_ciclo4);
+    verificar(ctrl.processarCiclo(dir_temp, instante + 3) == 0, "ciclo 4 com sobrecarga_termica falhou");
+    const auto cmd4 = nlohmann::json::parse(
+        fermentador::EmissorTelemetria::lerArquivoTexto(dir_temp / "comando_planta.json"));
+    verificar(cmd4["id"] == 4 && cmd4["atuadores"]["bomba"] == 100.0 && cmd4["atuadores"]["aquecedor"] == 100.0,
+              "modo sobrecarga_termica deve forcar atuadores em 100%");
+
+    // pausar_comandos -> nao emite novo comando_planta.json (preserva id=4 anterior)
+    fermentador::EmissorTelemetria::gravarArquivoAtomico(
+        dir_temp / "operador_comando.json", R"({"versao":1,"modo":"pausar_comandos"})");
+    const std::string json_ciclo5 = R"({
+        "versao": 1, "sessao": "sessao-int", "ciclo": 5, "timestamp": "2026-10-21T18:00:04Z",
+        "leituras": [
+            {"tag": "LT-01", "tipo": "nivel", "valor": 60.0, "unidade": "%", "status": "operando"},
+            {"tag": "TT-01", "tipo": "temperatura", "valor": 35.0, "unidade": "C", "status": "operando"}
+        ],
+        "atuadores": {"bomba": 100.0, "aquecedor": 100.0},
+        "ultimo_comando": 4, "erro_comando": null, "motivo_seguro": null
+    })";
+    fermentador::EmissorTelemetria::gravarArquivoAtomico(dir_temp / "planta.json", json_ciclo5);
+    verificar(ctrl.processarCiclo(dir_temp, instante + 4) == 0, "ciclo 5 com pausar_comandos falhou");
+    const auto cmd5 = nlohmann::json::parse(
+        fermentador::EmissorTelemetria::lerArquivoTexto(dir_temp / "comando_planta.json"));
+    verificar(cmd5["id"] == 4, "modo pausar_comandos nao deve emitir comando novo");
+
     std::filesystem::remove_all(dir_temp);
 }
 
